@@ -1,5 +1,4 @@
 #include "collectionStorage.h"
-#include <climits>
 
 CollectionStorage::CollectionStorage(SchemeManager& manager)
     : schemeManager(manager) {}
@@ -148,10 +147,6 @@ bool CollectionStorage::insertDocuments(const string& collectionName, JsonArray&
   }
 
   if (lastFile == 0) return false;
-
-  size_t availableIds = INT_MAX - maxId;
-
-  if (documents.length() > availableIds) return false;
 
   int fileNumber = lastFile;
   size_t maxRecords = limit;

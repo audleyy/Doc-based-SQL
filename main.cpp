@@ -26,9 +26,6 @@ int main() {
   QueryEngine queries(storage, schemeManager);
   CommandParser parser(queries);
 
-  cout << "Document database" << endl;
-  cout << "Enter exit to quit" << endl;
-
   string command;
 
   while (true) {

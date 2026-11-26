@@ -1,7 +1,6 @@
 #include "queryEngine.h"
 #include "../json/jsonParser.h"
 #include "../json/jsonSerializer.h"
-#include <climits>
 
 QueryEngine::QueryEngine(CollectionStorage& storage, SchemeManager& schemeManager)
     : storage(storage), schemeManager(schemeManager) {}
@@ -360,8 +359,7 @@ bool QueryEngine::insertMany(const string& collectionName, const string& documen
     if (documents.length() == 0) return false;
 
     for (size_t i = 0; i < documents.length(); i++) {
-      if (!schemeManager.validateDocument(
-        collectionName, documents.get(i))) {
+      if (!schemeManager.validateDocument(collectionName, documents.get(i))) {
         return false;
       }
     }
@@ -446,14 +444,10 @@ bool QueryEngine::applyUpdate(JsonValue& document, JsonValue& update) {
       } else if (operation.key == "$inc") {
         if (value->getType() != JsonType::Integer) return false;
 
-        long long sum = value->asInt();
+        int sum = value->asInt();
         sum += field.value.asInt();
 
-        if (sum > INT_MAX || sum < INT_MIN) return false;
-
-        int number = sum;
-
-        *value = JsonValue(number);
+        *value = JsonValue(sum);
       } else if (operation.key == "$push") {
         if (value->getType() != JsonType::Array) {
           return false;

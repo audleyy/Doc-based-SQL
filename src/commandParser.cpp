@@ -66,7 +66,7 @@ bool CommandParser::executeFind(const string& collectionName, Array<string>& arg
   string sort;
   string limitText;
 
-  for (size_t i = 1; i < arguments.length(); i++) {
+  for (size_t i = 1; i < arguments.length(); ++i) {
     string argument = arguments.get(i);
     size_t pos = argument.find('=');
     if (pos == string::npos) return false;
