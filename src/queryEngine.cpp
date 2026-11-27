@@ -39,7 +39,7 @@ bool QueryEngine::compareValues(const JsonValue& first, const JsonValue& second,
 
 		if (conditions.length() == 0) return false;
 
-		for (size_t i = 0; i < conditions.length(); i++) {
+		for (size_t i = 0; i < conditions.length(); ++i) {
 			const Field& condition = conditions.get(i);
 
 			if (!compareValues(first, condition.value, condition.key)) {
@@ -87,13 +87,13 @@ bool QueryEngine::matchesFilter(JsonValue& document, JsonValue& filter, const st
   JsonObject& documentObject = document.asObject();
   JsonObject& conditions = filter.asObject();
 
-  for (size_t i = 0; i < conditions.length(); i++) {
+  for (size_t i = 0; i < conditions.length(); ++i) {
     Field& condition = conditions.get(i);
 
     if (condition.key == "$and") {
       JsonArray& array = condition.value.asArray();
 
-      for (size_t j = 0; j < array.length(); j++) {
+      for (size_t j = 0; j < array.length(); ++j) {
         if (!matchesFilter(document, array.get(j), id)) {
           return false;
         }
@@ -104,7 +104,7 @@ bool QueryEngine::matchesFilter(JsonValue& document, JsonValue& filter, const st
 
       bool found = false;
 
-      for (size_t j = 0; j < array.length(); j++) {
+      for (size_t j = 0; j < array.length(); ++j) {
         if (matchesFilter(document, array.get(j), id)) {
           found = true;
           break;
@@ -125,8 +125,7 @@ bool QueryEngine::matchesFilter(JsonValue& document, JsonValue& filter, const st
       if (condition.key == "_id" && id != nullptr) {
         idValue = JsonValue(*id);
         value = &idValue;
-      }
-      else {
+      } else {
         value = documentObject.find(condition.key);
       }
 
@@ -141,7 +140,7 @@ bool QueryEngine::matchesFilter(JsonValue& document, JsonValue& filter, const st
       else {
         JsonObject& operators = condition.value.asObject();
 
-        for (size_t j = 0; j < operators.length(); j++) {
+        for (size_t j = 0; j < operators.length(); ++j) {
           Field& operation = operators.get(j);
 
           if (!compareValues(*value, operation.value, operation.key)) {
@@ -169,7 +168,7 @@ bool QueryEngine::find(const string& collectionName, const string& filterText, c
 
     JsonArray& projection = projectionValue.asArray();
 
-    for (size_t i = 0; i < projection.length(); i++) {
+    for (size_t i = 0; i < projection.length(); ++i) {
       if (projection.get(i).getType() != JsonType::String) {
         return false;
       }
@@ -194,7 +193,7 @@ bool QueryEngine::find(const string& collectionName, const string& filterText, c
 
       JsonObject& documents = data.asObject();
 
-      for (size_t j = 0; j < documents.length(); j++) {
+      for (size_t j = 0; j < documents.length(); ++j) {
         Field& field = documents.get(j);
 
         if (!matchesFilter(field.value, filter, &field.key)) {
@@ -287,8 +286,7 @@ bool QueryEngine::sortAndPrint(const string& directory, JsonValue& filter, JsonA
 }
 
 bool QueryEngine::findSorted(const string& collectionName, JsonValue& filter, JsonArray& projection, int limit, const string& key, bool ascending) {
-  JsonObject* structure =
-    schemeManager.getCollection(collectionName);
+  JsonObject* structure = schemeManager.getCollection(collectionName);
 
   if (structure == nullptr) return false;
 
@@ -358,7 +356,7 @@ bool QueryEngine::insertMany(const string& collectionName, const string& documen
 
     if (documents.length() == 0) return false;
 
-    for (size_t i = 0; i < documents.length(); i++) {
+    for (size_t i = 0; i < documents.length(); ++i) {
       if (!schemeManager.validateDocument(collectionName, documents.get(i))) {
         return false;
       }
@@ -379,7 +377,7 @@ bool QueryEngine::deleteDocuments(const string& collectionName, const string& fi
 
     if (!storage.openCollection(collectionName)) return false;
 
-    for (int i = 1; storage.fileExists(i); i++) {
+    for (int i = 1; storage.fileExists(i); ++i) {
       JsonValue data;
 
       if (!storage.readFile(i, data)) return false;
@@ -432,7 +430,7 @@ bool QueryEngine::applyUpdate(JsonValue& document, JsonValue& update) {
 
     JsonObject& fields = operation.value.asObject();
 
-    for (size_t j = 0; j < fields.length(); j++) {
+    for (size_t j = 0; j < fields.length(); ++j) {
       Field& field = fields.get(j);
 
       JsonValue* value = object.find(field.key);
