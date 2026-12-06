@@ -12,7 +12,9 @@ using namespace std;
 
 bool validPort(const string& port);
 
-int createServerSocket(const string& port);
+int createServerSocket(const string& host, const string& port);
 int connectToServer(const string& host, const string& port);
+
+bool sendMessage(int socketFD, const string& message);
 
 #endif
