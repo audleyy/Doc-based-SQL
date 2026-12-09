@@ -1,0 +1,13 @@
+stages:
+  - test
+
+test_runner:
+  stage: test
+  image: alpine:3.22
+  tags:
+    - docker
+  script:
+    - pwd
+    - date
+    - whoami
+    
