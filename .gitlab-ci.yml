@@ -1,9 +1,11 @@
+include:
+  - local: '/.gitlab/CI/rules.yml'
+
 stages:
   - test
 
 test_runner:
   stage: test
-  image: alpine:3.22
   tags:
     - docker
   script:
