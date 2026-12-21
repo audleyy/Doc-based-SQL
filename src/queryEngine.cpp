@@ -186,7 +186,7 @@ bool QueryEngine::find(const string& collectionName, const string& filterText, c
 
     int found = 0;
 
-    for (int i = 1; storage.fileExists(i); i++) {
+    for (int i = 1; storage.fileExists(i); ++i) {
       JsonValue data;
 
       if (!storage.readFile(i, data)) return false;
@@ -218,11 +218,39 @@ bool QueryEngine::find(const string& collectionName, const string& filterText, c
   }
 }
 
+bool QueryEngine::findDocuments(const string& collectionName, JsonValue& filter, JsonArray& result) {
+  try {
+    if (!validateFilter(collectionName, filter)) return false;
+
+    if (!storage.openCollection(collectionName)) return false;
+
+    for (int i = 1; storage.fileExists(i); i++) {
+      JsonValue data;
+
+      if (!storage.readFile(i, data)) return false;
+
+      JsonObject& documents = data.asObject();
+
+      for (size_t j = 0; j < documents.length(); ++j) {
+        Field& field = documents.get(j);
+
+        if (matchesFilter(field.value, filter, &field.key)) {
+          result.add(field.value);
+        }
+      }
+    }
+
+    return true;
+  } catch (const exception&) {
+    return false;
+  }
+}
+
 bool QueryEngine::sortAndPrint(const string& directory, JsonValue& filter, JsonArray& projection, int limit, const string& key, bool ascending) {
   ExternalSort sorter;
   size_t runCount = 0;
 
-  for (int i = 1; storage.fileExists(i); i++) {
+  for (int i = 1; storage.fileExists(i); ++i) {
     JsonValue data;
 
     if (!storage.readFile(i, data)) return false;

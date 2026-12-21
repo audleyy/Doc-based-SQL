@@ -1,49 +1,59 @@
-#include <iostream>
-#include <string>
+#include "server/server.h"
+#include "client/client.h"
 
-#include "src/schemeManager.h"
-#include "src/collectionStorage.h"
-#include "src/queryEngine.h"
-#include "src/commandParser.h"
+#include <filesystem>
 
-using namespace std;
+int main(int argc, char* argv[]) {
+  string program = filesystem::path(argv[0]).filename().string();
 
-int main() {
-  SchemeManager schemeManager;
-
-  if (!schemeManager.load("json/scheme.json")) {
-    cout << "Scheme load error" << endl;
+  if (program != "db_server" && program != "db_client") {
+    cerr << "Unknown program" << endl;
     return 1;
   }
 
-  CollectionStorage storage(schemeManager);
+  string host = "127.0.0.1";
+  string port = "8080";
+  string database;
 
-  if (!storage.initialize()) {
-    cout << "Storage initialization error" << endl;
+  for (int i = 1; i < argc; i += 2) {
+    if (i + 1 >= argc) {
+      cerr << "Missing argument value" << endl;
+      return 1;
+    }
+
+    string argument = argv[i];
+    string value = argv[i + 1];
+
+    if (value.empty() || value.find("--") == 0) {
+      cerr << "Invalid argument value" << endl;
+      return 1;
+    }
+
+    if (argument == "--host") {
+      host = value;
+    } else if (argument == "--port") {
+      port = value;
+    } else if (argument == "--database" && program == "db_client") {
+      database = value;
+    } else {
+      cerr << "Unknown argument: " << argument << endl;
+      return 1;
+    }
+  }
+
+  if (!validPort(port)) {
+    cerr << "Invalid port" << endl;
     return 1;
   }
 
-  QueryEngine queries(storage, schemeManager);
-  CommandParser parser(queries);
-
-  string command;
-
-  while (true) {
-    cout << "db> ";
-
-    if (!getline(cin, command)) break;
-
-    if (command == "exit") break;
-
-    if (command.empty()) continue;
-
-    if (parser.execute(command)) {
-      cout << "OK" << endl;
-    }
-    else {
-      cout << "Query error" << endl;
-    }
+  if (program == "db_server") {
+    return runServer(host, port);
   }
 
-  return 0;
+  if (database.empty()) {
+    cerr << "Database is not specified" << endl;
+    return 1;
+  }
+
+  return runClient(host, port, database);
 }

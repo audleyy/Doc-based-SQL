@@ -34,6 +34,7 @@ public:
   QueryEngine(CollectionStorage& storage, SchemeManager& schemeManager);
 
   bool find(const string& collectionName, const string& filterText, const string& projectionText = "[]", int limit = -1, const string& sortKey = "", bool ascending = true);
+  bool findDocuments(const string& collectionName, JsonValue& filter, JsonArray& result);
   bool findOne(const string& collectionName, const string& filterText);
   bool insertOne(const string& collectionName, const string& documentText);
   bool insertMany(const string& collectionName, const string& documentsText);

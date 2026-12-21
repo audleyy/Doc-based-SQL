@@ -16,5 +16,6 @@ int createServerSocket(const string& host, const string& port);
 int connectToServer(const string& host, const string& port);
 
 bool sendMessage(int socketFD, const string& message);
+bool receiveMessage(int socketFd, string& buffer, string& message);
 
 #endif
