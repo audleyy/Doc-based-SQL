@@ -16,7 +16,18 @@ db_server: $(SOURCES) $(HEADERS)
 db_client: db_server
 	cp db_server db_client
 
+network_tests: tests/networkTests.cpp $(SOURCES) $(HEADERS)
+	$(CXX) $(CXXFLAGS) tests/networkTests.cpp \
+	$(wildcard network/*.cpp json/*.cpp src/*.cpp) \
+	-o network_tests
+
+test: network_tests
+	./network_tests "~[server]"
+
+test-server: network_tests
+	./network_tests "[server]"
+
 clean:
-	rm -f db_server db_client
+	rm -f db_server db_client network_tests
 
 .PHONY: all clean

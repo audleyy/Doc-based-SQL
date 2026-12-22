@@ -30,7 +30,7 @@ public:
 };
 
 void processClient(int clientFd, shared_ptr<DatabaseContext> database);
-int runServer(const string& host, const string& port, bool background = false);
+int runServer(const string& host, const string& port);
 
 bool registerClient(DatabaseContext& database);
 void unregisterClient(DatabaseContext& database);

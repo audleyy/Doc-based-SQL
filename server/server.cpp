@@ -72,7 +72,7 @@ void processClient(int clientFd, shared_ptr<DatabaseContext> database) {
   unregisterClient(*database);
 }
 
-int runServer(const string& host, const string& port, bool background) {
+int runServer(const string& host, const string& port) {
   shared_ptr<DatabaseContext> database = make_shared<DatabaseContext>();
 
   if (!database->schemeManager.load("json/scheme.json")) {
@@ -85,7 +85,7 @@ int runServer(const string& host, const string& port, bool background) {
 
   if (serverFd == -1) return 1;
 
-  if (background && daemon(1, 0) == -1) {
+  if (daemon(1, 0) == -1) {
     close(serverFd);
     return 1;
   }
