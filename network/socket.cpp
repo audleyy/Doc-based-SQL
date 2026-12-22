@@ -31,7 +31,9 @@ int createServerSocket(const string& host, const string& port) {
 		return -1;
 	}
 
-	if (bind(serverFD, addresses->ai_addr, addresses->ai_addrlen) == -1 || listen(serverFD, 10) == -1) {
+	int reuse = 1;
+	
+	if (setsockopt(serverFD, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse)) == -1 || bind(serverFD, addresses->ai_addr, addresses->ai_addrlen) == -1 || listen(serverFD, 10) == -1) {
 		close(serverFD);
 		freeaddrinfo(addresses);
 		return -1;
