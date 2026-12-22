@@ -9,6 +9,8 @@
 #include <mutex>
 #include <memory>
 #include <chrono>
+#include <condition_variable>
+#include <unistd.h>
 
 class DatabaseContext {
 public:
@@ -17,10 +19,20 @@ public:
   QueryEngine queries;
   timed_mutex mutex;
 
+  Array<int> requestQueue;
+  std::mutex queueMutex;
+  condition_variable condition;
+
+  std::mutex clientsMutex;
+  int activeClients = 0;
+
   DatabaseContext() : storage(schemeManager), queries(storage, schemeManager) {}
 };
 
-void processClient(int clientFd, QueryEngine& queries, SchemeManager& schemeManager);
-int runServer(const string& host, const string& port);
+void processClient(int clientFd, shared_ptr<DatabaseContext> database);
+int runServer(const string& host, const string& port, bool background = false);
+
+bool registerClient(DatabaseContext& database);
+void unregisterClient(DatabaseContext& database);
 
 #endif

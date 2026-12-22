@@ -10,6 +10,11 @@ int runClient(const string& host, const string& port, const string& database) {
 
   cout << "Connected to server" << endl;
 
+  if (!setSocketTimeouts(clientFd, 30, 10)) {
+    close(clientFd);
+    return 1;
+  }
+
   string buffer;
   string message;
   string response;

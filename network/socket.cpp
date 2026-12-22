@@ -120,3 +120,21 @@ bool receiveMessage(int socketFd, string& buffer, string& message) {
     buffer.append(chunk, count);
   }
 }
+
+bool setSocketTimeouts(int socketFd, int receiveSeconds, int sendSeconds) {
+  timeval receiveTimeout{};
+  receiveTimeout.tv_sec = receiveSeconds;
+
+  timeval sendTimeout{};
+  sendTimeout.tv_sec = sendSeconds;
+
+  if (setsockopt(socketFd, SOL_SOCKET, SO_RCVTIMEO, &receiveTimeout, sizeof(receiveTimeout)) == -1) {
+    return false;
+  }
+
+  if (setsockopt(socketFd, SOL_SOCKET, SO_SNDTIMEO, &sendTimeout, sizeof(sendTimeout)) == -1) {
+    return false;
+  }
+
+  return true;
+}

@@ -1,7 +1,12 @@
 #include "server/server.h"
 #include "client/client.h"
+#include "network/socket.h"
 
 #include <filesystem>
+#include <iostream>
+#include <string>
+
+using namespace std;
 
 int main(int argc, char* argv[]) {
   string program = filesystem::path(argv[0]).filename().string();
